@@ -25,21 +25,56 @@ export interface AuthResponse {
   providedIn: 'root'
 })
 export class AuthService {
+
   private http = inject(HttpClient);
   
   // Replace with your actual backend URL
   private readonly API_URL = 'https://strayconnect-api.onrender.com/api/auth'; 
 
+  getUser(): { id: string; fullName: string; email: string } | null {
+    const raw = localStorage.getItem('auth_user');
+    if (!raw) return null;
+    try {
+      return JSON.parse(raw);
+    } catch {
+      return null;
+    }
+  }
+
+  isAuthenticated(): boolean {
+    return !!this.getToken();
+  }
+
   login(payload: LoginPayload): Observable<AuthResponse> {
     return this.http.post<AuthResponse>(`${this.API_URL}/login`, payload).pipe(
-      tap(response => this.saveToken(response.token))
+      tap(response => {
+        this.saveToken(response.token);
+        if (response.user) {
+          try { localStorage.setItem('auth_user', JSON.stringify(response.user)); } catch {}
+        } else {
+          // try to fetch profile if backend didn't return user
+          this.fetchProfile().subscribe({ next: user => { try { localStorage.setItem('auth_user', JSON.stringify(user)); } catch {} }, error: () => {} });
+        }
+      })
     );
   }
 
   register(payload: RegisterPayload): Observable<AuthResponse> {
     return this.http.post<AuthResponse>(`${this.API_URL}/register`, payload).pipe(
-      tap(response => this.saveToken(response.token))
+      tap(response => {
+        this.saveToken(response.token);
+        if (response.user) {
+          try { localStorage.setItem('auth_user', JSON.stringify(response.user)); } catch {}
+        } else {
+          this.fetchProfile().subscribe({ next: user => { try { localStorage.setItem('auth_user', JSON.stringify(user)); } catch {} }, error: () => {} });
+        }
+      })
     );
+  }
+
+  // Fetch the current user's profile from the server (expects Bearer token)
+  fetchProfile(): Observable<{ id: string; fullName: string; email: string }> {
+    return this.http.get<{ id: string; fullName: string; email: string }>(`${this.API_URL}/me`);
   }
 
   private saveToken(token: string): void {
@@ -52,5 +87,6 @@ export class AuthService {
 
   logout(): void {
     localStorage.removeItem('auth_token');
+    localStorage.removeItem('auth_user');
   }
 }

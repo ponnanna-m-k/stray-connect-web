@@ -1,11 +1,12 @@
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { AuthService } from '../../core/services/authService'
 @Component({
   selector: 'app-auth',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, CommonModule],
   templateUrl: './auth.html',
   styleUrl: './auth.css'
 })
@@ -46,8 +47,8 @@ export class AuthComponent {
       }).subscribe({
         next: (res) => {
           this.isLoading = false;
-          // Redirect to home or dashboard after successful login
-          this.router.navigate(['/']); 
+          // Redirect to home after successful login
+          this.router.navigate(['/home']); 
         },
         error: (err) => {
           this.isLoading = false;
@@ -59,7 +60,7 @@ export class AuthComponent {
       this.authService.register(this.formData).subscribe({
         next: (res) => {
           this.isLoading = false;
-          this.router.navigate(['/']);
+          this.router.navigate(['/home']);
         },
         error: (err) => {
           this.isLoading = false;
