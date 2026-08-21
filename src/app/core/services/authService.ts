@@ -28,7 +28,7 @@ export class AuthService {
   private http = inject(HttpClient);
   
   // Replace with your actual backend URL
-  private readonly API_URL = 'https://localhost:7001/api/auth'; 
+  private readonly API_URL = 'https://strayconnect-api.onrender.com/api/auth'; 
 
   login(payload: LoginPayload): Observable<AuthResponse> {
     return this.http.post<AuthResponse>(`${this.API_URL}/login`, payload).pipe(
